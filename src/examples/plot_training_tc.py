@@ -1,39 +1,15 @@
-# %%
-# for running modules in VS Code interactive mode
-import sys, os
-sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
-
 import numpy as np
+import os
+
+# use a non-interactive backend for headless environments 
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from src.utilities.generate_toric_code_hamiltonian import ToricCode
 from src.find_gs import ToricCodeAnsatz
 
-# global simulation parameters 
-Lx = 2
-Ly = 3
-nlayers = None
-howoften_tosave = 10
-trials = 100          
-maxiter = 501
-learning_rate = 0.05
-howoften_toreset = 7
 
-tc_ = ToricCode(Lx, Ly)
-n_qubits = tc_.num_qubits   
-
-# comments are my very rough estimates from graph in paper
-E_dens_ref_dict = {
-    0.0: 0,         # -1.05
-    0.12: 0,        # -1.00
-    0.96: 0,        # -1.00
-}
-
-# plotting parameters
-h_list    = [0.0, 0.12, 0.96]
-colours   = ["tab:orange", "tab:blue", "turquoise"]
-n_snapshots = 1 + maxiter // howoften_tosave
-steps = np.arange(n_snapshots) * howoften_tosave
 
 
 def run_for_h(h, howoften_toreset, learning_rate, nlayers_current=None):
@@ -135,44 +111,49 @@ def plots_varying_given_parameter(variable_name: str, variable_values):
         plt.title(f"Energy Density, {variable_name} = {value}")
         plt.legend()
         plt.tight_layout()
-        plt.grid(visible=True, which='both', linestyle = '--')
-        plt.show()
+        plt.grid(visible=True, which='both', linestyle='--')
+
+        os.makedirs(outdir, exist_ok=True)
+        fname = os.path.join(outdir, f"energy_density_{variable_name}_{value}.png")
+        plt.savefig(fname, dpi=200)
+        plt.close()
+        print(f"Saved plot to: {fname}")
 
 
+
+# global simulation parameters 
+Lx = 2
+Ly = 2
+nlayers = None
+howoften_tosave = 10
+trials = 100       
+maxiter = 501
+learning_rate = 0.05
+howoften_toreset = 7
+
+tc_ = ToricCode(Lx, Ly)
+n_qubits = tc_.num_qubits   
+
+# comments are my very rough estimates from graph in paper
+E_dens_ref_dict = {
+    0.0: 0,         # -1.05
+    0.12: 0,        # -1.00
+    0.96: 0,        # -1.00
+}
+
+# plotting parameters
+outdir = "plots"
+h_list    = [0.0, 0.12, 0.96]
+colours   = ["tab:orange", "tab:blue", "turquoise"]
+n_snapshots = 1 + maxiter // howoften_tosave
+steps = np.arange(n_snapshots) * howoften_tosave
 
 if __name__ == "__main__":
+    print('Output testing')
     reset_list = [1,2,3,4,5,6]      # howoften_toreset
-    lr_list = [1e-1, 5e-1]
-    layers_list = [1,2,3,4,5,6]           # nlayers
+    lr_list = [1e-1, 5e-1]          # learning_rate
+    layers_list = [2]           # nlayers
 
     plots_varying_given_parameter("nlayers", layers_list)
-    
-    
-# %%  
-# ------------------- Code for plotting purity (needs updated) --------------------    
-"""
-    # figure 2: purity 
-    plt.figure(figsize=(5, 4))
-    for h, c in zip(h_list, colours):
-        _, all_P = results[h]      # all_P shape: (trials, n_snapshots)
-
-        mean_P = all_P.mean(axis=0)
-        std_P = all_P.std(axis=0)
-
-        label = rf"$h = {h}$"
-
-        plt.plot(steps, mean_P, color=c, label=label)
-        plt.fill_between(steps,mean_P - std_P,mean_P + std_P,color=c,alpha=0.3)
-
-    plt.xlabel("Training steps")
-    plt.ylabel("Purity")
-    plt.ylim(0,1.1)
-    plt.title("State purity during training")
-    plt.legend()
-    plt.tight_layout()
-    plt.show()
-"""
 
 
-
-# %%
