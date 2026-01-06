@@ -11,7 +11,16 @@ from functools import partial
 from scipy.optimize import minimize
 from dataclasses import dataclass
 
+# Force the TensorNetwork default backend before importing TensorCircuit.
+# On some systems (e.g. when TensorFlow is installed), TensorCircuit may
+# auto-select a backend during import and crash before tc.set_backend runs.
+import tensornetwork as tn
+
+tn.set_default_backend("jax")
+
 import tensorcircuit as tc
+K = tc.set_backend("jax")
+
 import tensorcircuit.quantum as qu
 from tensorcircuit.templates.measurements import operator_expectation, sparse_expectation
 from jax import config
@@ -38,7 +47,6 @@ def opt_reconf(inputs, output, size, **kws):
         parallel=False
     )
     return tree_r.get_path()
-K = tc.set_backend("jax")
 tc.set_contractor("custom", optimizer=optr, preprocessing=True)
 
 import optax
