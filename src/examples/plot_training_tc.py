@@ -10,8 +10,6 @@ from src.utilities.generate_toric_code_hamiltonian import ToricCode
 from src.find_gs import ToricCodeAnsatz
 
 
-
-
 def run_for_h(h, howoften_toreset, learning_rate, nlayers_current=None):
     """
     Helper to run the optimisation for a single value of h.
@@ -122,14 +120,14 @@ def plots_varying_given_parameter(variable_name: str, variable_values):
 
 
 # global simulation parameters 
-Lx = 2
-Ly = 2
-nlayers = None
+Lx = 3
+Ly = 3
+nlayers = 2
 howoften_tosave = 10
-trials = 100       
+trials = 500       
 maxiter = 501
-learning_rate = 0.05
-howoften_toreset = 7
+learning_rate = 10e-2
+howoften_toreset = None
 
 tc_ = ToricCode(Lx, Ly)
 n_qubits = tc_.num_qubits   
@@ -149,11 +147,10 @@ n_snapshots = 1 + maxiter // howoften_tosave
 steps = np.arange(n_snapshots) * howoften_tosave
 
 if __name__ == "__main__":
-    print('Output testing')
-    reset_list = [1,2,3,4,5,6]      # howoften_toreset
+    reset_list = [1,2,3]      # howoften_toreset
     lr_list = [1e-1, 5e-1]          # learning_rate
     layers_list = [2]           # nlayers
 
-    plots_varying_given_parameter("nlayers", layers_list)
+    plots_varying_given_parameter("howoften_toreset", reset_list)
 
 
