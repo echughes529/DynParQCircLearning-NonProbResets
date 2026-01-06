@@ -12,7 +12,6 @@ from scipy.optimize import minimize
 from dataclasses import dataclass
 
 import tensorcircuit as tc
-tc.set_backend("jax")
 import tensorcircuit.quantum as qu
 from tensorcircuit.templates.measurements import operator_expectation, sparse_expectation
 from jax import config
