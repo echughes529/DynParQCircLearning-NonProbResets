@@ -20,3 +20,6 @@ ctg_cache/
 *.egg-info/
 build/
 dist/
+
+# Ignore generated plots/figures
+plots/
