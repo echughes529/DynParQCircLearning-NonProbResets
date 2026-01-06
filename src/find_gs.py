@@ -16,7 +16,10 @@ from dataclasses import dataclass
 # auto-select a backend during import and crash before tc.set_backend runs.
 import tensornetwork as tn
 
-tn.set_default_backend("jax")
+# Import TensorCircuit under the NumPy backend (safe during import),
+# then switch to the JAX backend after import for autodiff/JIT.
+# This avoids JAX rejecting the `newshape=` keyword during import-time reshapes.
+tn.set_default_backend("numpy")
 
 import tensorcircuit as tc
 K = tc.set_backend("jax")
