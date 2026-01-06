@@ -7,6 +7,9 @@
 
 # Ignore virtual environment named DPQC_venv
 DPQC_venv/
+eddie_DPQC_venv/
+venv/
+.venv/
 
 # Ignore Python cache files
 __pycache__/
@@ -23,3 +26,8 @@ dist/
 
 # Ignore generated plots/figures
 plots/
+*.png
+*.pdf
+
+# Logs
+*.log
