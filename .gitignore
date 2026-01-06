@@ -30,4 +30,5 @@ plots/
 *.pdf
 
 # Logs
+logs/
 *.log
