@@ -1,0 +1,181 @@
+# %%
+# For running modules in VS Code interactive mode
+import os
+import sys
+
+sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+from src.utilities.generate_toric_code_hamiltonian import ToricCode
+from src.find_gs import ToricCodeAnsatz
+
+
+# -----------------------
+# Global simulation parameters
+# -----------------------
+Lx = 2
+Ly = 3
+nlayers = 1
+howoften_tosave = 10
+trials = 100
+maxiter = 501
+learning_rate = 0.05
+howoften_toreset = 7
+
+# System size
+_tc = ToricCode(Lx, Ly)
+n_qubits = _tc.num_qubits
+
+# Scan values
+h_list = [i * 0.1 for i in range(10)]
+
+
+def run_for_h(
+    h: float,
+    *,
+    howoften_toreset_: int | None = howoften_toreset,
+    learning_rate_: float = learning_rate,
+    nlayers_: int = nlayers,
+):
+    """Run the optimisation for a single value of h.
+
+    Parameters
+    ----------
+    h:
+        Transverse field strength.
+    howoften_toreset_:
+        Reset frequency for this run.
+    learning_rate_:
+        Optimiser learning rate for this run.
+    nlayers_:
+        Number of layers. If None, ToricCodeAnsatz uses its internal default.
+
+    Returns
+    -------
+    final_E : np.ndarray
+        Shape (trials,). Final energy at the end of optimisation for each trial.
+    final_purity : np.ndarray
+        Shape (trials,). Final purity for each trial.
+    """
+
+    ansatz = ToricCodeAnsatz(
+        Lx=Lx,
+        Ly=Ly,
+        nlayers=nlayers_,
+        howoften_toreset=howoften_toreset_,
+        h=h,
+        trials=trials,
+        maxiter=maxiter,
+        howoften_tosave=howoften_tosave,
+        learning_rate=learning_rate_,
+    )
+
+    final_E, final_purity, _, _ = ansatz.optimize()
+    return final_E, final_purity
+
+
+def compute_E_vs_h(
+    h_values,
+    *,
+    howoften_toreset_: int | None = howoften_toreset,
+    learning_rate_: float = learning_rate,
+    nlayers_: int = nlayers,
+):
+    """Compute mean energy density (and spread) vs h.
+
+    Returns
+    -------
+    hs : np.ndarray
+        Sorted h values.
+    mean_E_dens : np.ndarray
+        Mean energy density (E / n_qubits) for each h.
+    err_E_dens : np.ndarray
+        Error bar for each h (std / sqrt(trials)) in energy density units.
+    std_E_dens : np.ndarray
+        Standard deviation (std) in energy density units.
+    """
+
+    hs = np.array(sorted(h_values), dtype=float)
+    mean_E_dens = np.empty_like(hs)
+    err_E_dens = np.empty_like(hs)
+    std_E_dens = np.empty_like(hs)
+
+    for i, h in enumerate(hs):
+        final_E, _ = run_for_h(
+            float(h),
+            howoften_toreset_=howoften_toreset_,
+            learning_rate_=learning_rate_,
+            nlayers_=nlayers_,
+        )
+
+        mean_E = float(np.mean(final_E))
+        std_E = float(np.std(final_E))
+
+        mean_E_dens[i] = mean_E / n_qubits
+        std_E_dens[i] = std_E / n_qubits
+
+        # Standard error of the mean (SEM)
+        err_E_dens[i] = (std_E / np.sqrt(len(final_E))) / n_qubits
+
+    return hs, mean_E_dens, err_E_dens, std_E_dens
+
+
+def plot_E_vs_h(
+    h_values=None,
+    *,
+    howoften_toreset_: int | None = howoften_toreset,
+    learning_rate_: float = learning_rate,
+    nlayers_: int = nlayers,
+    errorbars: str = "sem",  # "sem" or "std" or "none"
+    show: bool = True,
+):
+    """Plot mean energy density vs h.
+
+    Parameters
+    ----------
+    errorbars:
+        "sem" plots std/sqrt(trials), "std" plots std, "none" plots no errorbars.
+    """
+
+    if h_values is None:
+        h_values = h_list
+
+    hs, mean_E_dens, err_E_dens, std_E_dens = compute_E_vs_h(
+        h_values,
+        howoften_toreset_=howoften_toreset_,
+        learning_rate_=learning_rate_,
+        nlayers_=nlayers_,
+    )
+
+    plt.figure(figsize=(5, 4))
+
+    if errorbars == "none":
+        plt.scatter(hs, mean_E_dens)
+    else:
+        yerr = err_E_dens if errorbars == "sem" else std_E_dens
+        plt.errorbar(hs, mean_E_dens, yerr=yerr, fmt="o", capsize=3)
+
+    plt.xlabel("h")
+    plt.ylabel("E / n")
+    title_bits = []
+    title_bits.append(f"nlayers={nlayers_}")
+    if howoften_toreset_ is not None:
+        title_bits.append(f"reset={howoften_toreset_}")
+    title_bits.append(f"lr={learning_rate_}")
+    plt.title("Energy density vs h" + (" (" + ", ".join(title_bits) + ")" if title_bits else ""))
+    plt.grid(visible=True, which="both", linestyle="--")
+    plt.tight_layout()
+
+    if show:
+        plt.show()
+
+    return hs, mean_E_dens, err_E_dens, std_E_dens
+
+
+if __name__ == "__main__":
+    # Example usage
+    plot_E_vs_h(errorbars="sem")
+
+# %%
