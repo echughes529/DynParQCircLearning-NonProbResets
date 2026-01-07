@@ -124,7 +124,7 @@ Lx = 3
 Ly = 3
 nlayers = 2
 howoften_tosave = 10
-trials = 500       
+trials = 50       
 maxiter = 501
 learning_rate = 10e-2
 howoften_toreset = None
@@ -139,18 +139,27 @@ E_dens_ref_dict = {
     0.96: 0,        # -1.00
 }
 
-# plotting parameters
-outdir = "plots"
+# Allow job scripts (e.g. Eddie/Grid Engine) to set a per-run output directory.
+# Falls back to a local "plots" folder when DPQC_OUTDIR is not set.
+outdir = os.environ.get("DPQC_OUTDIR", "plots")
 h_list    = [0.0, 0.12, 0.96]
 colours   = ["tab:orange", "tab:blue", "turquoise"]
 n_snapshots = 1 + maxiter // howoften_tosave
 steps = np.arange(n_snapshots) * howoften_tosave
 
 if __name__ == "__main__":
+    # ------- Printing Parameters ---------
+    print("===== Python run parameters =====")
+    print(f"Lx={Lx}, Ly={Ly}")
+    print(f"nlayers={nlayers}")
+    print(f"howoften_toreset={howoften_toreset}")
+    print(f"learning_rate={learning_rate}")
+    print(f"trials={trials}, maxiter={maxiter}")
+    print(f"outdir={outdir}")
+    print("=================================")
+
     reset_list = [1,2,3]      # howoften_toreset
     lr_list = [1e-1, 5e-1]          # learning_rate
     layers_list = [2]           # nlayers
 
     plots_varying_given_parameter("howoften_toreset", reset_list)
-
-
