@@ -2,10 +2,15 @@
 # For running modules in VS Code interactive mode
 import os
 import sys
+from datetime import datetime
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 
 import numpy as np
+
+# use a non-interactive backend for headless environments (e.g. Eddie)
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from src.utilities.generate_toric_code_hamiltonian import ToricCode
@@ -16,13 +21,17 @@ from src.find_gs import ToricCodeAnsatz
 # Global simulation parameters
 # -----------------------
 Lx = 2
-Ly = 3
-nlayers = 1
+Ly = 2
+nlayers = 2
 howoften_tosave = 10
 trials = 100
 maxiter = 501
-learning_rate = 0.05
+learning_rate = 10e-2
 howoften_toreset = 7
+
+# Output directory (can be overridden by Eddie/Grid Engine job scripts)
+# e.g. export DPQC_OUTDIR="logs/<run>/plots"
+outdir = os.environ.get("DPQC_OUTDIR", "plots")
 
 # System size
 _tc = ToricCode(Lx, Ly)
@@ -30,7 +39,6 @@ n_qubits = _tc.num_qubits
 
 # Scan values
 h_list = [i * 0.1 for i in range(10)]
-
 
 def run_for_h(
     h: float,
@@ -130,6 +138,7 @@ def plot_E_vs_h(
     nlayers_: int = nlayers,
     errorbars: str = "sem",  # "sem" or "std" or "none"
     show: bool = True,
+    outdir_: str | None = None,
 ):
     """Plot mean energy density vs h.
 
@@ -168,14 +177,41 @@ def plot_E_vs_h(
     plt.grid(visible=True, which="both", linestyle="--")
     plt.tight_layout()
 
+    # Save figure (default behaviour on Eddie via DPQC_OUTDIR)
+    outdir_use = outdir if outdir_ is None else outdir_
+    os.makedirs(outdir_use, exist_ok=True)
+
+    ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    parts = ["energy_density_vs_h", f"Lx{Lx}", f"Ly{Ly}", f"nl{nlayers_}"]
+    if howoften_toreset_ is not None:
+        parts.append(f"reset{howoften_toreset_}")
+    parts.append(f"lr{learning_rate_}")
+    parts.append(ts)
+    fname = "_".join(parts) + ".png"
+
+    save_path = os.path.join(outdir_use, fname)
+    plt.savefig(save_path, dpi=300)
+    plt.close()
+    print(f"Saved plot to: {save_path}")
+
     if show:
         plt.show()
 
     return hs, mean_E_dens, err_E_dens, std_E_dens
 
 
-if __name__ == "__main__":
-    # Example usage
-    plot_E_vs_h(errorbars="sem")
 
-# %%
+
+if __name__ == "__main__":
+    print("===== Python run parameters =====")
+    print(f"Lx={Lx}, Ly={Ly}")
+    print(f"nlayers={nlayers}")
+    print(f"howoften_toreset={howoften_toreset}")
+    print(f"learning_rate={learning_rate}")
+    print(f"trials={trials}, maxiter={maxiter}")
+    print(f"outdir={outdir}")
+    print("=================================")
+
+    # On Eddie (when DPQC_OUTDIR is set), don't try to pop up a window.
+    show = ("DPQC_OUTDIR" not in os.environ)
+    plot_E_vs_h(errorbars="sem", show=show)
