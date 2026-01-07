@@ -37,6 +37,6 @@ echo "=================================="
 export DPQC_OUTDIR="$RUN_DIR/plots"
 
 # --- Run code ---
-python src/examples/plot_energy_v_h
+python -m src.examples.plot_energy_v_h
 
 echo "End time:   $(date)"
