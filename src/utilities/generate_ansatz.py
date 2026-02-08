@@ -36,7 +36,7 @@ def universalsingle(circuit, index, params, paramindex):
     circuit.ry(index, theta=params[paramindex + 2])
     return circuit, paramindex + 3
 
-def onesetofunitaries(qc, claws, params, paramindex, measindx=None,measure=False,seed=None):
+def onesetofunitaries(qc, claws, params, paramindex, measindx=None, measure=False, seed=None):
     for cl in claws:
         inst, paramindex = cartanblock(params, paramindex)
         qc.append(inst, indices=cl)
@@ -44,15 +44,16 @@ def onesetofunitaries(qc, claws, params, paramindex, measindx=None,measure=False
             if measindx is None:
                 raise ValueError("Please supply an argument for `measindx`")
             locs = cl[0]
-            kraus_ops = list(genreset_kraus(params[paramindex],params[paramindex+1],params[paramindex+2]))
+            kraus_ops = list(genreset_kraus(params[paramindex], params[paramindex + 1], params[paramindex + 2]))
             paramindex += 3
             qc = precompute(qc)
-            qc.general_kraus(kraus_ops,[(locs,)]) # If using DMCircuit
+            qc.general_kraus(kraus_ops, [(locs,)])  # If using DMCircuit
             measindx += 1
             qc = precompute(qc)
-            return qc, paramindex, measindx
-        else:
-            return qc, paramindex
+    if measure:
+        return qc, paramindex, measindx
+    else:
+        return qc, paramindex
 
 def onelayerofsingleunitaries(qc, params, paramindex, n=None):
     if n is None:

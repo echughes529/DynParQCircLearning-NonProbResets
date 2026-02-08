@@ -11,6 +11,8 @@ from functools import partial
 from scipy.optimize import minimize
 from dataclasses import dataclass
 
+from src.utilities.generate_toric_code_hamiltonian import compare_energies_for_one_params
+
 # Force the TensorNetwork default backend before importing TensorCircuit.
 # On some systems (e.g. when TensorFlow is installed), TensorCircuit may
 # auto-select a backend during import and crash before tc.set_backend runs.

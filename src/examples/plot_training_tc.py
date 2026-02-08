@@ -112,7 +112,9 @@ def plots_varying_given_parameter(variable_name: str, variable_values):
         plt.grid(visible=True, which='both', linestyle='--')
 
         os.makedirs(outdir, exist_ok=True)
-        fname = os.path.join(outdir, f"energy_density_{variable_name}_{value}.png")
+        # Make filename depend on the parameter being varied so plots are not overwritten
+        value_str = str(value).replace('.', 'p')
+        fname = os.path.join(outdir, f"training_curve_{variable_name}_{value_str}.png")
         plt.savefig(fname, dpi=200)
         plt.close()
         print(f"Saved plot to: {fname}")
@@ -120,13 +122,13 @@ def plots_varying_given_parameter(variable_name: str, variable_values):
 
 
 # global simulation parameters 
-Lx = 3
-Ly = 3
-nlayers = 2
+Lx = 2
+Ly = 2
+nlayers = 3
 howoften_tosave = 10
-trials = 50       
+trials = 100       
 maxiter = 501
-learning_rate = 10e-2
+learning_rate = 0.1
 howoften_toreset = None
 
 tc_ = ToricCode(Lx, Ly)
@@ -158,8 +160,8 @@ if __name__ == "__main__":
     print(f"outdir={outdir}")
     print("=================================")
 
-    reset_list = [1,2,3]      # howoften_toreset
-    lr_list = [1e-1, 5e-1]          # learning_rate
+    reset_list = [1,2,3,7]      # howoften_toreset
+    lr_list = [1e-3, 1e-2, 1e-1]          # learning_rate
     layers_list = [2]           # nlayers
 
     plots_varying_given_parameter("howoften_toreset", reset_list)

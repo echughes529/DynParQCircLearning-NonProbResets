@@ -126,9 +126,9 @@ class ToricCode:
         zops = list(filter(lambda x: x != None, indices))
         zstring = sparse_to_paulistring(zops, self.num_qubits + nancillas, 'Z')
         if tc == 0:
-            return zstring
+            return zstring # Pauli string with I X and Z on qubits
         else:
-            return zops
+            return zops  # Indicies of qubits to act on with the Z Pauli op
 
     def plaquette_operator(self, x, y, nancillas=0, tc=0):
         """
@@ -158,15 +158,15 @@ class ToricCode:
     def hamiltonian_tc(self, J=1, nancillas=0):
         allstars = [self.star_operator(i,j,nancillas,tc=1) for i in range(self.Lx) for j in range(self.Ly)]
         allplaquettes = [self.plaquette_operator(i,j,nancillas,tc=1) for i in range(self.Lx-1) for j in range(self.Ly-1)]
-        a = array_to_tc_structure(allstars,self.num_qubits + nancillas,'Z')
-        a.extend(array_to_tc_structure(allplaquettes,self.num_qubits + nancillas,'X'))
-        weights = -1*np.ones(len(a))
-        return a, weights
+        strings = array_to_tc_structure(allstars,self.num_qubits + nancillas,'Z')
+        strings.extend(array_to_tc_structure(allplaquettes,self.num_qubits + nancillas,'X'))
+        weights = -J*np.ones(len(strings))
+        return strings, weights
 
     def hamiltonian_tc_perturbation(self, h, nancillas=0):
-        strs = array_to_tc_structure([[i] for i in range(self.num_qubits)], self.num_qubits + nancillas, 'Z')
-        wts = -h*np.ones(len(strs),dtype=np.float64)
-        return strs, wts
+        strings = array_to_tc_structure([[i] for i in range(self.num_qubits)], self.num_qubits + nancillas, 'Z')
+        weights = -h*np.ones(len(strings),dtype=np.float64)
+        return strings, weights
 
     def topo_ee_region(self):
         A = [self.qubit_index(i, j, 0) for i in range(self.Lx-1) for j in range(1,self.Ly//2)]

@@ -13,7 +13,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from src.utilities.generate_toric_code_hamiltonian import ToricCode
+from src.utilities.generate_toric_code_hamiltonian import ToricCode, construct_dyn_circuit_toriccodelattice
 from src.find_gs import ToricCodeAnsatz
 
 
@@ -24,9 +24,9 @@ Lx = 2
 Ly = 2
 nlayers = 2
 howoften_tosave = 10
-trials = 100
-maxiter = 501
-learning_rate = 10e-2
+trials = 200
+maxiter = 301
+learning_rate = 0.1
 howoften_toreset = 7
 
 # Output directory (can be overridden by Eddie/Grid Engine job scripts)
@@ -38,7 +38,7 @@ _tc = ToricCode(Lx, Ly)
 n_qubits = _tc.num_qubits
 
 # Scan values
-h_list = [i * 0.1 for i in range(10)]
+h_list = np.linspace(0,1,3)
 
 def run_for_h(
     h: float,
@@ -182,7 +182,8 @@ def plot_E_vs_h(
     os.makedirs(outdir_use, exist_ok=True)
 
     ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-    parts = ["energy_density_vs_h", f"Lx{Lx}", f"Ly{Ly}", f"nl{nlayers_}"]
+    #parts = ["energy_density_vs_h", f"Lx{Lx}", f"Ly{Ly}", f"nl{nlayers_}"]
+    parts = ['tidying_up_gen_ansatz_2']
     if howoften_toreset_ is not None:
         parts.append(f"reset{howoften_toreset_}")
     parts.append(f"lr{learning_rate_}")
