@@ -83,17 +83,7 @@ def diagnose_one_h(
     print(f"trials={trials}, maxiter={maxiter}, lr={learning_rate}")
     print("==============================\n")
 
-    ansatz = ToricCodeAnsatz(
-        Lx=Lx,
-        Ly=Ly,
-        nlayers=nlayers,
-        howoften_toreset=howoften_toreset,
-        h=h,
-        trials=trials,
-        maxiter=maxiter,
-        howoften_tosave=howoften_tosave,
-        learning_rate=learning_rate,
-    )
+    ansatz = ToricCodeAnsatz(Lx=Lx,Ly=Ly,nlayers=nlayers,howoften_toreset=howoften_toreset,h=h,trials=trials,maxiter=maxiter,howoften_tosave=howoften_tosave,learning_rate=learning_rate)
 
     opt_res = ansatz.optimize()
     final_E, final_params = _unpack_optimize_result(opt_res)
@@ -104,19 +94,15 @@ def diagnose_one_h(
     best_params = np.array(final_params)[best_idx]
 
     # Build best circuit
-    qc = construct_dyn_circuit_toriccodelattice(
-        best_params,
-        Lx,
-        Ly,
-        nlayers,
-        howoften_toreset,
-    )
+    qc = construct_dyn_circuit_toriccodelattice(best_params,Lx,Ly,nlayers,howoften_toreset)
 
     # Build the exact same term list as the ansatz cost
     strings, weights = ansatz.tc.hamiltonian_tc(1 - ansatz.h, ansatz.nancillas)
     pstrings, pweights = ansatz.tc.hamiltonian_tc_perturbation(ansatz.h, ansatz.nancillas)
     strings = list(strings) + list(pstrings)
     weights = np.concatenate((np.array(weights, dtype=np.float64), np.array(pweights, dtype=np.float64)))
+    
+    
 
     # Label terms by inspecting the TC "structure" entries.
     # Convention used by this repo's TC structures is typically:
@@ -146,6 +132,10 @@ def diagnose_one_h(
             return "field" if non_id.size == 1 else "plaquette"
         return "other"
 
+    print("\nHamiltonian Terms and weights")
+    for i in range(len(strings)):
+        print(f"Type: {_term_label_from_string(strings[i])}, Term: {_pauli_string_pretty(strings[i])}, Weight: {weights[i]}")
+
     term_exps = np.zeros(len(weights), dtype=np.float64)
     term_contribs = np.zeros(len(weights), dtype=np.float64)
 
@@ -164,7 +154,7 @@ def diagnose_one_h(
     print(f"|difference|: {abs(best_E - sum_terms):.3e}")
     print("------------------------------\n")
 
-    # Ignore zero-weight terms (e.g. when h=0, all field terms have weight 0)
+    """    # Ignore zero-weight terms (e.g. when h=0, all field terms have weight 0)
     nonzero = np.where(np.abs(weights) > 1e-12)[0]
     offenders = nonzero[np.argsort(np.abs(1.0 - term_exps[nonzero]))[::-1]]
     topk = min(topk, len(offenders))
@@ -175,17 +165,24 @@ def diagnose_one_h(
         pretty = _pauli_string_pretty(strings[int(j)])
         print(
             f" {_term_label_from_string(strings[int(j)]):9s} | {pretty:>8s} | {term_exps[j]: .8f} | {weights[j]: .8f} "
-        )
+        )"""
 
-    # Also print a quick summary of averages per term family (label-based)
-    labels = np.array([_term_label_from_string(s) for s in strings], dtype=object)
+    # Print ALL terms (including zero-weight ones)
+    print(f"h = {h}")
+    print("  type      | stabilizer |   <P>        | weight ")
+    for j in range(len(weights)):
+        pretty = _pauli_string_pretty(strings[int(j)])
+        print(f" {_term_label_from_string(strings[int(j)]):9s} | {pretty:>8s} | {term_exps[j]: .8f} | {weights[j]: .8f} ")
 
-    def _avg_label(lbl: str) -> float:
-        idx = np.where((labels == lbl) & (np.abs(weights) > 1e-12))[0]
-        if len(idx) == 0:
-            return float('nan')
-        return float(np.mean(term_exps[idx]))
+        # Also print a quick summary of averages per term family (label-based)
+        labels = np.array([_term_label_from_string(s) for s in strings], dtype=object)
 
+        def _avg_label(lbl: str) -> float:
+            idx = np.where((labels == lbl) & (np.abs(weights) > 1e-12))[0]
+            if len(idx) == 0:
+                return float('nan')
+            return float(np.mean(term_exps[idx]))
+        
     print("\nAverage <P> by family (nonzero weights only):")
     print(f"  stars:     {_avg_label('star'): .6f}")
     print(f"  plaquettes:{_avg_label('plaquette'): .6f}")
@@ -257,13 +254,13 @@ if __name__ == "__main__":
     # Start with the case you care about:
     # 2x2 (4 qubits), and check h=0 first.
     diagnose_one_h(
-        Lx=2,
+        Lx=4,
         Ly=2,
-        h=0.999,
+        h=0.4,
         nlayers=2,
         howoften_toreset=7,
         trials=200,
-        maxiter=401,
+        maxiter=301,
         learning_rate=1e-1,
         topk=12,
     )

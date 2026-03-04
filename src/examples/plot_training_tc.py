@@ -122,14 +122,14 @@ def plots_varying_given_parameter(variable_name: str, variable_values):
 
 
 # global simulation parameters 
-Lx = 2
+Lx = 3
 Ly = 2
-nlayers = 3
+nlayers = 2
 howoften_tosave = 10
-trials = 100       
-maxiter = 501
+trials = 200       
+maxiter = 401
 learning_rate = 0.1
-howoften_toreset = None
+howoften_toreset = 7
 
 tc_ = ToricCode(Lx, Ly)
 n_qubits = tc_.num_qubits   
@@ -160,7 +160,7 @@ if __name__ == "__main__":
     print(f"outdir={outdir}")
     print("=================================")
 
-    reset_list = [1,2,3,7]      # howoften_toreset
+    reset_list = [7]      # howoften_toreset
     lr_list = [1e-3, 1e-2, 1e-1]          # learning_rate
     layers_list = [2]           # nlayers
 
