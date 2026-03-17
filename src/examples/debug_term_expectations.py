@@ -254,9 +254,9 @@ if __name__ == "__main__":
     # Start with the case you care about:
     # 2x2 (4 qubits), and check h=0 first.
     diagnose_one_h(
-        Lx=4,
+        Lx=3,
         Ly=2,
-        h=0.4,
+        h=0,
         nlayers=2,
         howoften_toreset=7,
         trials=200,
