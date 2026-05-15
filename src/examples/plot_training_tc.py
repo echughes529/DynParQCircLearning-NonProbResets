@@ -110,6 +110,7 @@ def plots_varying_given_parameter(variable_name: str, variable_values):
         plt.legend()
         plt.tight_layout()
         plt.grid(visible=True, which='both', linestyle='--')
+        plt.axhline()
 
         os.makedirs(outdir, exist_ok=True)
         # Make filename depend on the parameter being varied so plots are not overwritten
@@ -122,7 +123,7 @@ def plots_varying_given_parameter(variable_name: str, variable_values):
 
 
 # global simulation parameters 
-Lx = 3
+Lx = 2
 Ly = 2
 nlayers = 2
 howoften_tosave = 10
@@ -162,6 +163,6 @@ if __name__ == "__main__":
 
     reset_list = [7]      # howoften_toreset
     lr_list = [1e-3, 1e-2, 1e-1]          # learning_rate
-    layers_list = [2]           # nlayers
+    layers_list = [1,2,3,4]           # nlayers
 
     plots_varying_given_parameter("howoften_toreset", reset_list)

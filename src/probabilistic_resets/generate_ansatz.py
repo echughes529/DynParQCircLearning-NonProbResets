@@ -103,7 +103,7 @@ def construct_dyn_circuit_toriccodelattice(params,Lx,Ly,nlayers = None,howoften=
     nparams = nplaquettes * 4 * 9 *nlayers + 0*nmeasurements + 3*nq
     if len(params) != nparams:
         raise ValueError(f"Parameter vector has wrong size: got {len(params)}, expected {nparams}.")
-    
+
     paramindex = 0
 
     claws = toriccode.all_claws_measurements()

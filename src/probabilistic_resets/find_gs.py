@@ -11,7 +11,15 @@ from functools import partial
 from scipy.optimize import minimize
 from dataclasses import dataclass
 
+import tensornetwork as tn
+
+# import tensorcircuit under the numpy backend (safe during import)
+tn.set_default_backend("numpy")
 import tensorcircuit as tc
+
+# then set tensorcircuits backend to jax
+K = tc.set_backend("jax")
+
 import tensorcircuit.quantum as qu
 from tensorcircuit.templates.measurements import operator_expectation, sparse_expectation
 from jax import config
@@ -43,7 +51,7 @@ tc.set_contractor("custom", optimizer=optr, preprocessing=True)
 
 import optax
 
-from src.utilities.generate_ansatz import *
+from src.probabilistic_resets.generate_ansatz import *
 
 
 def energy(ansatz,params):

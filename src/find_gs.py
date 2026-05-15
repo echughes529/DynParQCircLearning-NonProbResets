@@ -11,17 +11,14 @@ from functools import partial
 from scipy.optimize import minimize
 from dataclasses import dataclass
 
-# Force the TensorNetwork default backend before importing TensorCircuit.
-# On some systems (e.g. when TensorFlow is installed), TensorCircuit may
-# auto-select a backend during import and crash before tc.set_backend runs.
+
 import tensornetwork as tn
 
-# Import TensorCircuit under the NumPy backend (safe during import),
-# then switch to the JAX backend after import for autodiff/JIT.
-# This avoids JAX rejecting the `newshape=` keyword during import-time reshapes.
+# import tensorcircuit under the numpy backend (safe during import)
 tn.set_default_backend("numpy")
-
 import tensorcircuit as tc
+
+# then set tensorcircuits backend to jax
 K = tc.set_backend("jax")
 
 import tensorcircuit.quantum as qu
